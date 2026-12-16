@@ -28,7 +28,7 @@
 <script src="data.js"></script>
 <script>
 const el=id=>document.getElementById(id),v=document.querySelector('video');
-function jump(t){v.currentTime=t;v.play().catch(()=>{});sync()}
+function jump(t){v.scrollIntoView({block:"start"});v.currentTime=t;v.play().catch(()=>{});sync()}
 function add(id,label,time){let btn=document.createElement('button');btn.innerHTML=label;btn.onclick=()=>jump(time);el(id).append(btn)}
 for(let ch of chapters)add('eps',String(ch.n).padStart(2,'0')+'<span>'+Math.floor(ch.start/60)+':'+String(Math.floor(ch.start%60)).padStart(2,'0')+'</span>',ch.start)
 for(let [n,t,s] of [[3,38,'First sail'],[11,12,'Failed prediction'],[11,34,'Weaving works'],[16,1,'Last island']])add('jumps',s,actions.find(a=>a[1]==n&&a[2]===t)[0]-1.4)
