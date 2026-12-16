@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0d1b26">
+<title>Ori learns Reed Isle · The Orrery</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1b26;color:#fff9e8;font:16px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}main{max-width:1080px;padding:30px 20px 60px;margin:auto}header,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1{font-size:clamp(28px,5vw,46px);letter-spacing:-.04em;margin:4px 0 16px;line-height:1.2}small,b{color:#70e2c4;font-size:13px;letter-spacing:1.4px;font-weight:750}p{color:#bed1d8;margin:8px 0 16px;max-width:76ch}video{display:block;width:100%;aspect-ratio:16/9;border-radius:15px;background:#102130;box-shadow:0 10px 40px #0004}section{padding:18px 0;border-bottom:1px solid #304553}button,a,select{font:inherit;color:#fff9e8;background:#1d3344;border:1px solid #375260;border-radius:10px;padding:10px 13px;cursor:pointer;text-decoration:none}button:hover,select:hover,a:hover{border-color:#70e2c4}button[aria-current=true]{background:#ffcf67;color:#101e2c;border-color:#ffcf67}#eps{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}#eps button{padding:7px 0;font-weight:bold}span{display:block;font-size:13px;font-weight:500;opacity:.85}#route{font-size:clamp(18px,2vw,23px);font-weight:650;min-height:2.9em;margin:8px 0;color:#ffcf67}#trace{display:grid;grid-template-columns:1fr 1fr;gap:10px}#trace div{font-size:18px}h2{font-size:20px;margin:0 0 12px}#jumps{display:flex;gap:8px;flex-wrap:wrap}#jumps button{font-size:15px}summary{cursor:pointer;font-weight:650}details{margin:20px 0}#meta{color:#bcd4d9}article{margin-top:18px;font-size:15px}#speed{padding:6px} @media(max-width:640px){main{padding:18px 14px 42px}#eps{grid-template-columns:repeat(4,1fr)}video{width:calc(100% + 28px);border-radius:0;margin:0 -14px}#trace div{font-size:16px}small,b{font-size:11px}#route{min-height:3em}#meta{font-size:14px}#jumps button{padding:9px}section{padding:14px 0}}
+</style>
+<main>
+<header><small>THE ORRERY &nbsp; / &nbsp; TRAINING REPLAY</small><small>16 EPISODES</small></header>
+<h1>Ori learns Reed Isle</h1>
+<video controls playsinline preload="metadata" poster="poster.jpg" src="ori.mp4" aria-label="Ori's 16 recorded training episodes"></video>
+<section>
+<div class="bar"><b id="meta"></b><select aria-label="Playback speed" id="speed"><option value=".5">0.5×</option><option selected value="1">1× speed</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
+<div id="route"></div>
+<div id="trace"><div><b>FORECAST AT SITE</b><div id="pred"></div></div><div><b>OBSERVED</b><div id="obs"></div></div></div>
+</section>
+<section><h2>Watch the turning points</h2><div id="jumps"></div></section>
+<section><h2>Jump to an episode</h2><div id="eps"></div></section>
+<article><h2>How to read the replay</h2>
+<p>Ori has 42 turns to earn six badges. It can walk, wait or try a site. Entering a marsh at night costs one of two health points. Gold dots mark badges that stay earned even after Ori spends an item.</p>
+<p>The icons on the left show the plan in order. Ori follows the first leg, checks the result and plans again. In episode 11 it predicts that weaving will turn flax into cloth. Watch what changes after the failed attempt.</p>
+<details><summary>What was recorded?</summary>
+<p>This animation follows all 531 actions from one Reed Isle training run with the experimental planner. The game gave Ori a map, anonymous symbols, a clock, an inventory and goals. It had to learn what each site did. The illustrations, item names and short explanations were added for viewers. The plans, forecasts and outcomes come from the run.</p>
+<p>The first three episodes of each six-episode block test exact memory, one-step rules and linked plans in that order. Ori selects a strategy in the other episodes. This explains the return to exact memory in episodes 7 and 13.</p>
+<p>Ori completed 12 of these 16 training islands. At checkpoints after 0, 1, 2, 4, 8 and 16 episodes, it cleared 0, 1, 5, 8, 8 and 8 of the same eight separate test maps. The maps changed while the recipes stayed fixed.</p></details>
+<a href="ori.mp4" download>Download MP4 · 28 MB</a></article>
+</main>
+<script src="data.js"></script>
+<script>
+const el=id=>document.getElementById(id),v=document.querySelector('video');
+function jump(t){v.currentTime=t;v.play().catch(()=>{});sync()}
+function add(id,label,time){let btn=document.createElement('button');btn.innerHTML=label;btn.onclick=()=>jump(time);el(id).append(btn)}
+for(let ch of chapters)add('eps',String(ch.n).padStart(2,'0')+'<span>'+Math.floor(ch.start/60)+':'+String(Math.floor(ch.start%60)).padStart(2,'0')+'</span>',ch.start)
+for(let [n,t,s] of [[3,38,'First sail'],[11,12,'Failed prediction'],[11,34,'Weaving works'],[16,1,'Last island']])add('jumps',s,actions.find(a=>a[1]==n&&a[2]===t)[0]-1.4)
+let last='';
+function sync(){
+ const time=v.currentTime,ch=chapters.findLast(c=>c.start<=time)||chapters[0],a=actions.findLast(a=>a[1]===ch.n&&a[0]<=time)||actions.find(a=>a[1]===ch.n)
+ const next=actions[actions.indexOf(a)+1],use=!['Wait','Move'].includes(a[5]),end=(chapters[ch.n]?.start||v.duration||451.267)-(ch.n===16?8.2:55/15)
+ const dur=Math.min(next?.[0]||end,end)-a[0],seen=time>=a[0]+Math.ceil(.17*dur*15)/15
+ const key=a[0]+':'+seen+':'+(time<a[0]);if(last===key)return;last=key
+ el('meta').textContent='Ep. '+ch.n+'  ·  Turn '+a[2]+'  ·  '+ch.mode
+ el('route').textContent=a[3];el('pred').textContent=a[4];el('obs').textContent=time<a[0]?'Route ready':use&&!seen?'Trying site…':a[5]
+ el('obs').style.color=use&&seen&&a[4]!==a[5]?'#ff927f':'#fff9e8'
+ Array.from(el('eps').children).forEach((b,i)=>b.setAttribute('aria-current',i+1===ch.n))
+}
+el('speed').onchange=e=>v.playbackRate=Number(e.target.value)
+for(let e of ['seeked','timeupdate','loadedmetadata','play'])v.addEventListener(e,sync)
+sync()
+</script></html>
